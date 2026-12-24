@@ -1,11 +1,6 @@
 name: Generate ASCII Donut
 
 on:
-  push:
-    paths:
-      - 'donut.js'
-      - 'package.json'
-      - '.github/workflows/generate-donut.yml'
   workflow_dispatch:
 
 permissions:
