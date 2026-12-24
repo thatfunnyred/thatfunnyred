@@ -89,7 +89,7 @@ function drawFrame(A, B) {
 
     ctx.clearRect(0, 0, WIDTH, HEIGHT);
 
-    ctx.fillStyle = "#00ff66";
+    ctx.fillStyle = "#f6f6f6";
     ctx.font = "bold 11px monospace";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
