@@ -86,8 +86,7 @@ function renderDonut(A, B) {
 function drawFrame(A, B) {
     const buffer = renderDonut(A, B);
 
-    ctx.fillStyle = "#000000";
-    ctx.fillRect(0, 0, WIDTH, HEIGHT);
+    ctx.clearRect(0, 0, WIDTH, HEIGHT);
 
     ctx.fillStyle = "#00ff66";
     ctx.font = "bold 11px monospace";
@@ -108,6 +107,7 @@ async function generate() {
     encoder.setRepeat(0);
     encoder.setDelay(DELAY);
     encoder.setQuality(1);
+    encoder.setTransparent(0x000000);
 
     for (let i = 0; i < FRAMES; i++) {
 
