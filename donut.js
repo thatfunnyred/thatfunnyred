@@ -1,9 +1,10 @@
+
 const { createCanvas } = require("canvas");
 const GIFEncoder = require("gifencoder");
 const fs = require("fs");
 
-const WIDTH = 800;
-const HEIGHT = 500;
+const WIDTH = 600;
+const HEIGHT = 600;
 
 const FRAMES = 120;
 const DELAY = 40;
@@ -98,7 +99,11 @@ function drawFrame(A, B) {
             .slice(y * 80, (y + 1) * 80)
             .join("");
 
-        ctx.fillText(line, WIDTH / 2, 35 + y * 11);
+        ctx.fillText(
+            line,
+            WIDTH / 2,
+            HEIGHT / 2 - 214 + y * 11
+        );
     }
 }
 
@@ -107,11 +112,10 @@ async function generate() {
     encoder.setRepeat(0);
     encoder.setDelay(DELAY);
     encoder.setQuality(1);
+
     encoder.setTransparent(0x000000);
 
     for (let i = 0; i < FRAMES; i++) {
-
-        // Complete rotation cycle, without duplicate endpoint.
         const progress = i / FRAMES;
 
         const A = 2 * Math.PI * progress;
