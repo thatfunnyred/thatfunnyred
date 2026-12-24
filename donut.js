@@ -1,12 +1,12 @@
-
 const { createCanvas } = require("canvas");
 const GIFEncoder = require("gifencoder");
 const fs = require("fs");
 
 const WIDTH = 800;
 const HEIGHT = 500;
-const FRAMES = 60;
-const FPS_DELAY = 50;
+
+const FRAMES = 120;
+const DELAY = 40;
 
 const canvas = createCanvas(WIDTH, HEIGHT);
 const ctx = canvas.getContext("2d");
@@ -89,39 +89,36 @@ function drawFrame(A, B) {
     ctx.fillStyle = "#000000";
     ctx.fillRect(0, 0, WIDTH, HEIGHT);
 
+    ctx.fillStyle = "#00ff66";
     ctx.font = "bold 11px monospace";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-
-    ctx.fillStyle = "#00ff66";
 
     for (let y = 0; y < 40; y++) {
         const line = buffer
             .slice(y * 80, (y + 1) * 80)
             .join("");
 
-        ctx.fillText(
-            line,
-            WIDTH / 2,
-            35 + y * 11
-        );
+        ctx.fillText(line, WIDTH / 2, 35 + y * 11);
     }
 }
 
 async function generate() {
     encoder.start();
     encoder.setRepeat(0);
-    encoder.setDelay(FPS_DELAY);
-    encoder.setQuality(10);
+    encoder.setDelay(DELAY);
+    encoder.setQuality(1);
 
     for (let i = 0; i < FRAMES; i++) {
-        const A = i * 0.08;
-        const B = i * 0.04;
+
+        // Complete rotation cycle, without duplicate endpoint.
+        const progress = i / FRAMES;
+
+        const A = 2 * Math.PI * progress;
+        const B = 2 * Math.PI * progress;
 
         drawFrame(A, B);
         encoder.addFrame(ctx);
-
-        console.log(`Generated frame ${i + 1}/${FRAMES}`);
     }
 
     encoder.finish();
@@ -130,8 +127,6 @@ async function generate() {
         output.on("finish", resolve);
         output.on("error", reject);
     });
-
-    console.log("🍩 donut.gif generated successfully!");
 }
 
 generate().catch(console.error);
