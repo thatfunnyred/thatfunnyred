@@ -1,5 +1,5 @@
 
-const _psuedo = document.querySelector(".psuedo-input");
+const _container = document.querySelector(".container");
 const _input = document.querySelector(".input");
 const _output = document.querySelector(".output");
 
@@ -35,9 +35,13 @@ document.body.addEventListener("keydown", (event) => {
 
 function runCMD(cmd)
 {
+    _output.innerHTML += "<div class='input-container'><pre class='input-prefix'>[red@visitor ~]$ </pre><p>" + cmd + "</p></div>\n";
+
     const result = parseCMD(cmd);
 
-    _output.innerText += result;
+    _output.innerHTML += result;
+    
+    _container.scrollTo(0, _output.scrollHeight);
 }
 
 function parseCMD(cmd)
@@ -48,9 +52,8 @@ function parseCMD(cmd)
             _output.innerText = "";
             return "";
         default:
-            return "error the given command doesn't exist in the current context\n";
-
-    }  
+            return "<p class='error'>error the given command doesn't exist in the current context.</p>\n";
+    }
 }
 
 let inputAnimState = false

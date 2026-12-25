@@ -3,6 +3,7 @@
     --light-color: #444444;
     --accent-color: #DA0037;
     --highlight-color: #EDEDED;
+    --secondry-color: #457A4C;
 }
 
 @font-face {
@@ -35,15 +36,40 @@ body, html {
 
     padding: 12px;
 
+    overflow-y: auto;
+
     background-color: var(--dark-color);
 }
 
 .output {
+    height: fit-content;
+
     font-family: "main-font", "Times New Roman", Georgia, Serif;
     color: var(--highlight-color);
 }
 
+.output p, .output pre {
+    margin: 8px 0px;
+}
+
+.input-container {
+    display: flex;
+}
+
+.input-prefix {
+    margin: 0;
+
+    font-family: "main-font", "Times New Roman", Georgia, Serif;
+    color: var(--secondry-color);
+}
+
 .input {
+    margin: 0;
+
     font-family: "main-font", "Times New Roman", Georgia, Serif;
     color: var(--highlight-color);
+}
+
+.error {
+    color: var(--accent-color);
 }
