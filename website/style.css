@@ -4,6 +4,8 @@
     --accent-color: #DA0037;
     --highlight-color: #EDEDED;
     --secondry-color: #457A4C;
+    --tint-color: #157A7A;
+    --warning-color: #F4BE38;
 }
 
 @font-face {
@@ -41,8 +43,28 @@ body, html {
     background-color: var(--dark-color);
 }
 
+.init-output-container {
+    width: 100%;
+    height: 396px;
+}
+
+.init-output-container img {
+    position: relative;
+    top: -16px;
+    left: -16px;
+}
+
+.init-output {
+    color: var(--accent-color);
+
+    margin: 48px 0; 
+}
+
 .output {
+    min-height: 24px;
     height: fit-content;
+
+    margin: 0px;
 
     font-family: "main-font", "Times New Roman", Georgia, Serif;
     color: var(--highlight-color);
@@ -61,6 +83,12 @@ body, html {
 
     font-family: "main-font", "Times New Roman", Georgia, Serif;
     color: var(--secondry-color);
+
+    filter: brightness(1.8);
+}
+
+.tint {
+    color: var(--tint-color);
 }
 
 .input {
@@ -72,4 +100,12 @@ body, html {
 
 .error {
     color: var(--accent-color);
+}
+
+.log {
+    color: var(--highlight-color);
+}
+
+.warning {
+    color: var(--warning-color);
 }
