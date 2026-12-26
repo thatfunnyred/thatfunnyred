@@ -38,13 +38,11 @@ document.body.addEventListener("keydown", (event) => {
 function runCMD(cmd)
 {
 
-    
     let formattedPath = "";
     for(let i = 0; i < dir.length; i++)
     {
         formattedPath += dir[i] + "/";
     }
-
 
     _output.innerHTML += `<div class='input-container'><pre class='input-prefix'>[red@visitor <span class='tint'>${formattedPath}</span>]$ </pre><p> ${cmd} </p></div>\n`;
 
@@ -67,11 +65,14 @@ function parseCMD(cmd)
             _output.innerText = "";
             return "";
         case "help":
-            return "<pre class='log'>cd                       change directory with this command </pre> <pre class='log'>ls                       list the files ain the current directory </pre> <pre class='log'>git status               list the files ain the current directory </pre>\n";
+            return "<pre class='log'>cd                       change directory with this command </pre> <pre class='log'>ls                        list the files ain the current directory </pre> <pre class='log'>nano                    access files with this command </pre> <pre class='log'>git status              list the files ain the current directory </pre>\n";
         case "ls":
             return "<pre class='log'>" + handleDir("ls", args.length > 1 ? args[1] : "") + "</pre>";
         case "cd":
             return handleDir("cd", args.length > 1 ? args[1] : "");
+        case "nano":
+            if(args.length == 1) return "<p class='error'>error no path to file was provided.</p>\n";
+            return handleFile(args[1]);
         default:
             return "<p class='error'>error the given command doesn't exist in the current context.</p>\n";
     }
@@ -93,14 +94,31 @@ function animInput()
 
 setInterval(animInput, 500);
 
+function handleFile(file_path)
+{
+    const filePathArr = file_path.split("/");
+    const fileURL = listDir(filePathArr, false, dir[dir.length - 1]);
+
+    if(!fileURL) return `<p class='error'>couldn't resolve a file at ${file_path}</p>`;
+
+    loadURL(fileURL);
+
+    return `<p class='log'>redirecting to ${fileURL}...</p>`;
+}
+
 function handleDir(work, dir_name)
 {
     
-    const list = listDir(dir_name ? dir_name.split("/") : dir, dir[dir.length - 1]);
+    const list = listDir(dir_name ? dir_name.split("/") : dir, true, dir[dir.length - 1]);
 
     switch(work)
     {
         case "ls":
+            console.log(list)
+            if(list[1].length == 0)
+            {
+                return "<p class='error'>No </p>"
+            }
 
             let strList = "";
             for(let i = 0; i < list[1].length; i++)
@@ -129,7 +147,6 @@ function handleDir(work, dir_name)
                 }else{
                     dir.push(specifiedPath[i]);
                 }
-
             }
 
             let formattedPath = "";
@@ -151,16 +168,22 @@ function handleDir(work, dir_name)
 
 const _root = ["/about", "/projects", "/contact", "/cv"];
 const _projects = ["/devnagri", "/makedoc", "/thanksforwaiting", "/algae"];
-const _devnagri = ["github", "docs"];
+let _devnagri, _makedoc, _thanksforwaiting, _algae;
+_devnagri = _makedoc = _thanksforwaiting = _algae = ["github.exe", "readme.md"];
 
-const _parents = {"~": ["~", _root], "about": ["~", _root], "projects": ["~", _projects], "devnagri": ["projects", _projects]};
+const _parents = {"~": ["~", _root], "about": ["~", _root], "projects": ["~", _root], "devnagri": ["projects", _projects], "makedoc": ["projects", _projects], "thanksforwaiting": ["projects", _projects], "algae": ["projects", _projects], };
 
-function listDir(path, lastDir)
+const _github = {
+        "devnagri": "https://github.com/thatfunnyred/devnagri",
+        "makedoc": "https://github.com/thatfunnyred/makedoc",
+        "thanksforwaiting": "https://github.com/thatfunnyred/thanks-for-waiting",
+        "algae": "https://github.com/thatfunnyred/algae"
+        };
+
+function listDir(path, isDir, lastDir)
 {
     let isParented = false;
     let outputDir = [];
-
-    console.log(path, lastDir);
 
     switch(path[0])
     {
@@ -168,7 +191,7 @@ function listDir(path, lastDir)
             if(lastDir == "~") break; 
 
             isParented = true;
-            outputDir = _parents[lastDir][1]; // FIX: projects/../ 
+            outputDir = _parents[lastDir][1];
             break;
         case "~":
             isParented = lastDir == "~"; 
@@ -186,6 +209,23 @@ function listDir(path, lastDir)
             isParented = lastDir == "projects";
             outputDir = _devnagri;
             break;
+        case "makedoc":
+            isParented = lastDir == "projects";
+            outputDir = _makedoc;
+            break;
+        case "thanksforwaiting":
+            isParented = lastDir == "projects";
+            outputDir = _thanksforwaiting;
+            break;
+        case "algae":
+            isParented = lastDir == "projects";
+            outputDir = _algae;
+            break;
+        case "github.exe":
+            if(!isDir)
+            {
+                return _github[lastDir];   
+            }
         default:
             isParented = false;
             outputDir = [];
@@ -195,8 +235,24 @@ function listDir(path, lastDir)
     if(path.length > 1)
     {
         const parentDir = path[0] == ".." ? _parents[lastDir][0] : path[0];
-        return listDir(path.slice(1), parentDir);
+        return listDir(path.slice(1), isDir, parentDir);
     }
-    
+
+    if(!isDir)
+    {
+        return "";
+    }
+
     return [isParented, isParented ? outputDir : []];
+}
+
+function loadURL(url) {
+  const _link = document.createElement('a');
+  _link.href = url;
+  _link.target = '_blank';
+  _link.rel = 'noopener noreferrer';
+  
+  document.body.appendChild(_link);
+  _link.click();
+  _link.remove();
 }
