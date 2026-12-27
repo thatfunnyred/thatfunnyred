@@ -74,7 +74,7 @@ function parseCMD(cmd)
             _output.innerText = "";
             return "";
         case "help":
-            return "<pre class='log'>cd                       change directory with this command </pre> <pre class='log'>ls                        list the files ain the current directory </pre> <pre class='log'>nano                    access files with this command </pre> <pre class='log'>git status              list the files ain the current directory </pre>\n";
+            return "<pre class='log'>cd                       change directory with this command </pre> <pre class='log'>ls                        list the files ain the current directory </pre> <pre class='log'>nano                    access files with this command </pre>\n";
         case "ls":
             return "<pre class='log'>" + handleDir("ls", args.length > 1 ? args[1] : "") + "</pre>";
         case "cd":
