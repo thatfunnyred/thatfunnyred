@@ -200,7 +200,7 @@ function handleArrowHistory(work, cmd = "")
             cmdl = arrowHistory[currentHistoryKey];
             break;
         case "save":
-            arrowHistory.splice(1);
+            arrowHistory.pop();
             arrowHistory.push(cmd, "");
             handleArrowHistory("reset-current");
             break;
