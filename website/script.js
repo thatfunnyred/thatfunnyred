@@ -46,7 +46,6 @@ document.body.addEventListener("keydown", (event) => {
 
 function runCMD(cmd)
 {
-
     let formattedPath = "";
     for(let i = 0; i < dir.length; i++)
     {
@@ -67,6 +66,8 @@ function runCMD(cmd)
 function parseCMD(cmd)
 {
     let args = cmd.split(" ");
+
+    args = args.filter(arg => arg != "");
 
     switch(args[0].toLowerCase())
     {
@@ -117,13 +118,16 @@ function handleFile(file_path)
 
 function handleDir(work, dir_name)
 {
-    
-    const list = listDir(dir_name ? dir_name.split("/") : dir, true, dir[dir.length - 1]);
+    let list;
 
     switch(work)
     {
         case "ls":
-            console.log(list)
+            
+            list = listDir(dir_name ? dir_name.split("/") : dir, true, dir[dir.length - 1]);
+
+            if(!dir_name && dir.length > 1) list = listDir([dir[dir.length - 1]], true, dir[dir.length - 2]);
+
             if(list[1].length == 0)
             {
                 return "<p class='error'>No files or directory found in the given directory.</p>";
@@ -142,12 +146,16 @@ function handleDir(work, dir_name)
             
             return strList;
         case "cd":
+
+            list = listDir(dir_name ? dir_name.split("/") : dir, true, dir[dir.length - 1]);
+
+
             if(!dir_name)
             {
                 return "<p class='warning'>please specify a directory to go to.</p>\n";
             }
 
-            if(!list[0])
+            if(!list[0] || list[1][0] == "nodirectoryfound")
             {
                return "<p class='error'>error the given directory or file doesn't exist.</p>\n";
             }
@@ -212,11 +220,11 @@ function handleArrowHistory(work, cmd = "")
 
 
 const _root = ["/about", "/projects", "/contact", "/cv"];
-const _projects = ["/devnagri", "/makedoc", "/thanksforwaiting", "/algae"];
+const _projects = ["/devnagri", "/makedoc", "/timetoshine", "/algae"];
 let _devnagri, _makedoc, _timetoshine, _algae;
 _devnagri = _makedoc = _timetoshine = _algae = ["github.exe", "readme.md"];
 
-const _parents = {"~": ["~", _root], "about": ["~", _root], "projects": ["~", _root], "devnagri": ["projects", _projects], "makedoc": ["projects", _projects], "timetoshine": ["projects", _projects], "algae": ["projects", _projects], };
+const _parents = {"~": ["~", _root], "about": ["~", _root], "cv": ["~", _root], "contact": ["~", _root], "projects": ["~", _root], "devnagri": ["projects", _projects], "makedoc": ["projects", _projects], "timetoshine": ["projects", _projects], "algae": ["projects", _projects], };
 
 const _github = {
         "devnagri": "https://github.com/thatfunnyred/devnagri",
@@ -228,7 +236,7 @@ const _github = {
 const _docs = {
         "devnagri": "https://github.com/thatfunnyred/devnagri/blob/main/README.md",
         "makedoc": "https://github.com/thatfunnyred/makedoc/blob/main/README.md",
-        "timetoshine": "https://github.com/thatfunnyred/crank-down/blob/main/README.md",
+        "timetoshine": "https://github.com/thatfunnyred/crank-down/blob/main/readme.md",
         "algae": "https://github.com/thatfunnyred/algae/blob/main/README.md"
         };
 
@@ -278,11 +286,13 @@ function listDir(path, isDir, lastDir)
             {
                 return _github[lastDir];   
             }
+            break;
         case "readme.md":
             if(!isDir)
             {
                 return _docs[lastDir];
             }
+            break;
         case "contact":
             isParented = lastDir == "~";
             outputDir = [];
@@ -290,13 +300,14 @@ function listDir(path, isDir, lastDir)
         case "cv":
             isParented = lastDir == "~";
             outputDir = [];
+            break;
         default:
             isParented = false;
             outputDir = [];
             break;
     }
     
-    if(path.length > 1)
+    if(path.length > 1 && isParented)
     {
         const parentDir = path[0] == ".." ? _parents[lastDir][0] : path[0];
         return listDir(path.slice(1), isDir, parentDir);
